@@ -1,4 +1,4 @@
-# ServicePromise AI — wyniki prototypu T0–T1
+# ServicePromise AI — T0–T1 prototype results
 
 ## Follow-up on product versus packaging context, 3 November 2026
 
@@ -6,57 +6,59 @@ The revised Azure prompt asks for an exact quotation describing the product and 
 
 The application labels extracted values on withheld items as unverified proposals. A proposal does not enter the exported CSV or count as a delivered item. The test used one evaluation run per provider, a small synthetic sample and labels authored with the experiment. Operator review time and performance on original supplier data remain unmeasured.
 
-2 listopada 2026. Wynik: lokalny prototyp działa, ale nie potwierdziliśmy przewagi AI ani wartości biznesowej scenariusza.
+2 November 2026. Result: the local prototype runs, but this trial did not confirm an AI advantage or business value for the scenario.
 
-## Co wykonano
+## What was done
 
-- Kontrakt `catalog-textiles-v1`: CSV wejściowy, limity, zakres kolorów i materiałów, kryteria odbioru i cena próbna.
-- Lokalny pipeline: kontrola wejścia → ekstrakcja → walidacja dowodów i konfliktów → najwyżej jedna poprawka → CSV szkiców + raport + symulacja rozliczenia.
-- Dwa rzeczywiste ekstraktory: deterministyczny parser regułowy oraz Azure OpenAI, niezależne od PayPal. Etykiety oczekiwań nie są odczytywane przez ekstraktory.
-- 60 syntetycznych przypadków i dwa małe przykłady faktów z publicznych stron produktów. Pochodzenie i ograniczenia opisano w `examples/catalog/PROVENANCE.md`.
-- Testy wejścia, eksportu, źródłowych SKU/cen, negacji i konfliktów, wymyślonych dowodów, próby poprawy, awarii AI i pełnego/częściowego rozliczenia.
+- Contract `catalog-textiles-v1`: input CSV, limits, color and material range, acceptance criteria, and a trial price.
+- Local pipeline: input check, extraction, evidence and conflict validation, at most one repair, draft CSV, report, and a simulated settlement.
+- Two real extractors: a deterministic rules parser and Azure OpenAI, independent of PayPal. Expected labels are not read by the extractors.
+- 60 synthetic cases and two small fact examples from public product pages. Origin and limits are described in `examples/catalog/PROVENANCE.md`.
+- Tests for input, export, source SKU and price, negation and conflicts, invented evidence, a repair attempt, AI failure, and full or partial settlement.
 
-## Wyniki rzeczywistych uruchomień
+## Results of real runs
 
-| Pomiar | Reguły | Azure OpenAI |
+| Measurement | Rules | Azure OpenAI |
 | --- | --- | --- |
-| Decyzje zgodne z oczekiwaniami | 60/60 | 60/60 |
-| Poprawnie odebrane kompletne przypadki | 44/44 | 44/44 |
-| Błędne odbiory według etykiet próbnych | 0 | 0 |
-| Błędne odrzucenia kompletnych przypadków | 0 | 0 |
-| Poprawnie niedostarczone po przetwarzaniu | 10 | 10 |
-| Wyłączone przed wyceną | 6 | 6 |
-| Łączny czas procesu, bez pracy człowieka | 0,013 s | 123,413 s |
-| Żądania modelu w teście 60 przypadków | 0 | 16 |
-| Tokeny wejścia + wyjścia w tym teście | 0 | 13 880 |
+| Decisions matching expectations | 60/60 | 60/60 |
+| Complete cases correctly accepted | 44/44 | 44/44 |
+| Incorrect acceptances against the trial labels | 0 | 0 |
+| Incorrect rejections of complete cases | 0 | 0 |
+| Correctly undelivered after processing | 10 | 10 |
+| Excluded before the quote | 6 | 6 |
+| Total process time, excluding human work | 0.013 s | 123.413 s |
+| Model requests in the 60-case test | 0 | 16 |
+| Input plus output tokens in that test | 0 | 13,880 |
 
-Azure uruchomiono na istniejącym wdrożeniu `servicepromise-chat`; 40 przypadków rozwojowych zajęło 89,094 s, a 20 odłożonych 34,319 s. Czasy zależą od sieci, dostawcy i sekwencyjnego wykonywania małych partii. Są to pomiary tej próby, nie benchmark wydajności usługi produkcyjnej.
+Azure ran on the existing `servicepromise-chat` deployment. The 40 development cases took 89.094 s and the 20 held-out cases took 34.319 s. Times depend on the network, the provider, and sequential small batches. These are measurements of this trial, not a performance benchmark of a production service.
 
-W dodatkowych dwóch publicznych przykładach obie metody odebrały DVALA i pozostawiły GURLI jako niedostarczony: kolor `naturalny` nie ma dozwolonego mapowania w kontrakcie. Nie zmienialiśmy słownika tylko po to, żeby zaakceptować ten przykład. Te dwa przypadki nie są wliczone do tabeli 60 przypadków.
+On two additional public examples, both methods accepted DVALA and left GURLI undelivered: the color `naturalny` has no allowed mapping in the contract. The vocabulary was not extended just to accept that example. Those two cases are not included in the table of 60.
 
-`python -m pytest -q`: **45 testów przeszło**, obejmując dotychczasowe 12 testów aplikacji i 33 nowe przypadki prototypu. Nie zmieniano produkcyjnego frontendu, więc poprzedni build nie jest nową weryfikacją katalogu. Nie wykonano nowego wdrożenia ani transakcji PayPal.
+`python -m pytest -q`: **45 tests passed**, covering the previous 12 application tests and 33 new prototype cases. The production frontend was not changed, so the previous build was not a new catalogue verification. No new deployment or PayPal transaction was made for this result.
 
-## Co oznacza wynik
+## What the result means
 
-Przy obecnym kontrakcie walidator musi sam rozpoznać jedną jednoznaczną wartość z krótkiego słownika. Ten sam zestaw reguł potrafi ją wydobyć. LLM nie poszerza zatem zbioru dopuszczonych wyników, dodaje za to czas i koszt wywołań. W tym zakresie nie mamy uzasadnienia do przedstawiania AI jako istotnego wyróżnika produktu.
+Under the current contract the validator itself must recognize one unambiguous value from a short vocabulary. The same rule set can extract it. The LLM therefore does not enlarge the set of allowed outcomes, and it adds call time and cost. In this scope there is no basis for presenting AI as a material product differentiator.
 
-To również ograniczenie eksperymentu: przypadki i oczekiwania przygotował asystent, według tego samego wąskiego kontraktu. Podział 40/20 nie jest niezależną walidacją. W odłożonej części są tylko poprawne przypadki i błędy wejścia; przypadki niejednoznaczne znajdują się w części rozwojowej. Konieczny jest osobny, niezależnie opisany zestaw z rzeczywistych plików. Nie należy przedstawiać 60/60 jako wyniku generalizacji na katalogi klientów.
+This is also a limit of the experiment. An assistant prepared the cases and the expectations, using the same narrow contract. The 40/20 split is not independent validation. The held-out part contains only correct cases and input errors. Ambiguous cases are in the development part. A separate set, described independently, from real files is required. Do not present 60/60 as generalization to customer catalogues.
 
-Nie zmierzono czasu ręcznej pracy, oszczędności 40%, gotowości do zapłaty ani faktycznej zgodności importu w sklepie. Nie mamy jeszcze oryginalnych plików dostawcy od potencjalnego użytkownika. Publiczne skróty faktów i syntetyczne dane nie zastępują takich materiałów.
+Manual work time, a 40% time saving, willingness to pay, and actual store-import compatibility were not measured. Original supplier files from a prospective user were not available. Public fact summaries and synthetic data do not replace those materials.
 
-## Decyzja i dalszy krok
+## Decision and next step
 
-**Wstrzymać T2–T5 do testu na rzeczywistych danych.** Baza prototypu jest gotowa do tego testu; nie ma obecnie podstaw do przebudowy płatności i UI wokół samego koloru oraz materiału.
+**Pause T2–T5 until a test on real data.** The prototype base was ready for that test. There was no basis at that time to rebuild payments and the UI around color and material alone.
 
-Następny materiał potrzebny do decyzji: 1–2 anonimowe pliki dostawcy, ich oczekiwany import oraz przykłady poprawek wykonywanych ręcznie. Sprawdzamy ten sam pipeline i mierzymy czas wraz z kontrolą. Jeśli najtrudniejsza praca dotyczy rozumienia wariantów, wymiarów, kategorii lub dopasowania oferty do istniejących produktów, należy najpierw zaprojektować małą próbę dokładnie tego zadania, zamiast dodawać je od razu do MVP.
+The next material needed for a decision: one or two anonymous supplier files, their expected import, and examples of corrections done by hand. Run the same pipeline and measure time together with review. If the hardest work is understanding variants, dimensions, categories, or matching an offer to existing products, design a small trial of that task first instead of adding it to the MVP immediately.
 
-Warunek dalszej inwestycji pozostaje zgodny z planem: obserwowalna oszczędność pracy i wiarygodne kryteria odbioru. Jeśli dane wystarczy obsłużyć parserem, uczciwym rezultatem jest narzędzie regułowe — bez udawania przewagi AI.
+The condition for further investment stays the one in the plan: an observable labor saving and credible acceptance criteria. If a parser is enough for the data, the honest result is a rules tool, without pretending an AI advantage.
 
-## Gdzie są dowody
+Later technical work continued past this pause and is recorded in [release progress](RELEASE_PROGRESS.md). This file records the 2 November 2026 decision.
 
-- `evaluation/catalog/rules/summary.json`: 60 przypadków parsera.
-- `evaluation/catalog/azure-development/summary.json`: 40 przypadków Azure.
-- `evaluation/catalog/azure-holdout/summary.json`: 20 przypadków Azure.
-- Podkatalogi `simple`, `messy`, `edge`: pełne raporty i pliki wynikowe każdej grupy.
-- `evaluation/catalog/public-rules/` i `public-azure/`: dodatkowe dwa publiczne przykłady.
-- `backend/tests/test_catalog.py`: testy lokalnych reguł i przepływu, w tym provider z podstawionymi błędami. Testy z podstawieniem nie są przedstawiane jako rzeczywiste wywołania Azure.
+## Where the evidence is
+
+- `evaluation/catalog/rules/summary.json`: 60 parser cases.
+- `evaluation/catalog/azure-development/summary.json`: 40 Azure cases.
+- `evaluation/catalog/azure-holdout/summary.json`: 20 Azure cases.
+- Subdirectories `simple`, `messy`, and `edge`: full reports and output files for each group.
+- `evaluation/catalog/public-rules/` and `public-azure/`: two additional public examples.
+- `backend/tests/test_catalog.py`: local rules and flow tests, including a provider with injected failures. Substitution tests are not presented as real Azure calls.

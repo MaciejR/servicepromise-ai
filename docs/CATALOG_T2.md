@@ -1,13 +1,15 @@
-# T2 — trwałe zadania katalogowe
+# T2 — durable catalogue jobs
 
-Kontynuacja techniczna zgodnie z poleceniem użytkownika z 2 listopada 2026. Otwarte kryteria biznesowe z pilotażu nadal nie są spełnione.
+Technical continuation following the instruction of 2 November 2026. The open business criteria from the pilot were still unmet at that point.
 
-Dodano API `/api/catalog/jobs`: utworzenie zadania z CSV i walutą, odczyt przez token zamówienia, demonstracyjny checkout oraz pobranie wyniku `products.csv`. Nowa ścieżka korzysta z reguł, nie wykonuje transakcji PayPal i nie jest jeszcze wdrożona w Azure. Dotychczasowy frontend nie obsługuje tych ekranów.
+This increment added the `/api/catalog/jobs` API: create a job from CSV and currency, read it with the order token, demonstration checkout, and download `products.csv`. At the time of this note the new path used rules, did not make PayPal transactions, and was not yet deployed to Azure. The frontend at that point did not yet offer these screens.
 
-Wersjonowana, addytywna migracja tworzy osobne tabele katalogu; nie zmienia tabel ani polityki historycznych zamówień. Zapisywany jest snapshot wejścia, słownika, kontraktu i wyceny. Checkout jednorazowo kolejkuje pracę i ustala budżet 10 minut. Worker zapisuje każdą próbę przed jej wykonaniem oraz wynik pozycji. Po restarcie wznawia niedokończone zadanie, pomijając odebrane pozycje. Przerwana próba zużywa limit; po dwóch próbach pozycja jest niedostarczona. Brak zgodnego kontraktu blokuje dalsze przetwarzanie. Wynik końcowy i pojedyncze symulowane rozliczenie są zapisywane atomowo.
+A versioned additive migration creates separate catalogue tables. It does not change the tables or the policy of historical orders. The job stores a snapshot of the input, vocabulary, contract, and quote. Checkout queues the work once and sets a 10-minute budget. The worker records each attempt before running it, and records the item result. After a restart it resumes the unfinished job and skips accepted items. An interrupted attempt consumes the attempt limit. After two attempts the item is undelivered. A contract that does not match blocks further processing. The final result and the single simulated settlement are written atomically.
 
-Obsługiwana konfiguracja: SQLite, jedna instancja aplikacji, jeden proces Uvicorn i jeden worker. Nie uruchamiać kilku instancji na tej samej bazie — odzyskiwanie po starcie zakłada wyłączność procesu. Nie trzymamy transakcji bazy podczas wywołania ekstraktora. PostgreSQL pozostaje obsługiwany przez dawną aplikację, ale nowe endpointy katalogu zwracają dla niego 503.
+Supported configuration: SQLite, one application instance, one Uvicorn process, and one worker. Do not run several instances on the same database. Startup recovery assumes process exclusivity. The database transaction is not held during an extractor call. PostgreSQL remains supported by the earlier application, but the new catalogue endpoints return 503 for it.
 
-Walidacja: **50 testów przeszło**. Pięć nowych testów obejmuje powtarzalną migrację, niezmienną wycenę i checkout, ochronę tokenem, wznowienie po symulowanym przerwaniu, równoległe przetwarzanie i pełny przepływ API z pobraniem CSV.
+Validation at the time of this note: **50 tests passed**. Five new tests covered a repeatable migration, an immutable quote and checkout, token protection, resume after a simulated interruption, parallel processing, and the full API flow with a CSV download.
 
-Kolejne elementy planu: ekran katalogu T3, niezależna walidacja danych i użyteczności T4, później Sandbox T5. Nowa ścieżka nie ma jeszcze trwałych operacji finansowych ani produkcyjnej autoryzacji użytkowników. Nie zastępuje kompletnego T5 ani walidacji migracji na kopii danych wdrożenia.
+Planned next: catalogue screen T3, independent data and usefulness validation T4, then Sandbox T5. At this stage the new path did not yet have durable financial operations or production user authorization. It did not replace a complete T5 or a migration check against a copy of deployment data.
+
+Later releases added the catalogue UI and the operator-protected Sandbox path described in the README. This file records the T2 state on 2 November 2026.

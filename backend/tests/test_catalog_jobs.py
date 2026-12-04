@@ -184,3 +184,66 @@ def test_real_model_jobs_require_operator_at_creation(store, monkeypatch):
         assert result.status_code == 201
         assert result.json()['snapshot']['provider'] == 'azure'
         assert result.json()['status'] == 'quoted'
+
+
+def test_placeholder_credentials_do_not_enable_azure(store, monkeypatch):
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+    from app.catalog import routes
+    from app.config import Settings, configured, settings
+    assert configured("real-value")
+    assert not configured("<azure-openai-api-key>")
+    assert not configured("")
+    Settings(
+        _env_file=None,
+        azure_openai_endpoint="https://<your-resource>.openai.azure.com",
+        azure_openai_api_key="<azure-openai-api-key>",
+        azure_openai_deployment="<deployment-name>",
+    )
+    with pytest.raises(ValueError):
+        Settings(
+            _env_file=None, payment_mode="sandbox", paypal_client_id="<id>",
+            paypal_client_secret="<secret>", operator_token="x" * 40,
+            azure_openai_endpoint="https://<your-resource>.openai.azure.com",
+            azure_openai_api_key="<azure-openai-api-key>", azure_openai_deployment="<deployment-name>",
+        )
+    monkeypatch.setattr(routes, "jobs", store)
+    cfg = settings()
+    monkeypatch.setattr(cfg, "operator_token", "x" * 40)
+    monkeypatch.setattr(cfg, "azure_openai_endpoint", "https://<your-resource>.openai.azure.com")
+    monkeypatch.setattr(cfg, "azure_openai_api_key", "<azure-openai-api-key>")
+    monkeypatch.setattr(cfg, "azure_openai_deployment", "<deployment-name>")
+    app = FastAPI()
+    app.include_router(routes.router)
+    client = TestClient(app)
+    body = {"csv": CSV.decode(), "currency": "PLN", "provider": "azure"}
+    response = client.post("/api/catalog/jobs", json=body, headers={"X-Operator-Token": "x" * 40})
+    assert response.status_code == 503
+
+
+def test_mock_fixture_runs_without_credentials_or_azure(store, monkeypatch):
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+    from app.catalog import jobs as jobs_module
+    from app.catalog import routes
+    monkeypatch.setattr(routes, 'jobs', store)
+    def refuse_azure(*_args, **_kwargs):
+        raise AssertionError('Azure must not be constructed for the mock fixture')
+    monkeypatch.setattr(jobs_module.AzureProvider, '__init__', refuse_azure)
+    app = FastAPI()
+    app.include_router(routes.router)
+    client = TestClient(app)
+    body = {'csv': CSV.decode(), 'currency': 'PLN', 'provider': 'mock'}
+    created = client.post('/api/catalog/jobs', json=body)
+    assert created.status_code == 201
+    job = created.json()
+    assert job['snapshot']['provider'] == 'mock'
+    assert 'access_token' in job
+    store.checkout(job['id'], job['access_token'])
+    assert store.tick()
+    final = store.get(job['id'], job['access_token'])
+    assert final['status'] == 'completed'
+    assert final['snapshot']['provider'] == 'mock'
+    assert final['settlement']['accepted_count'] == 1
+    assert final['settlement']['payment_executed'] is False
+    assert final['results'][0]['extraction']['color']['value'] == 'blue'

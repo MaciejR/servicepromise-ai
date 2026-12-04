@@ -1,58 +1,61 @@
-# Kontrakt prototypu: catalog-textiles-v1
+# Prototype contract: catalog-textiles-v1
 
-Zakres dokumentu: historyczny kontrakt lokalnego prototypu T0–T1. Aktualny publiczny przepływ i zweryfikowana integracja Sandbox są opisane w README.md oraz SANDBOX_VERIFICATION.md; opis CLI poniżej nadal dotyczy lokalnego procesu bez transakcji.
+Scope of this document: the historical contract of the local T0–T1 prototype. The current public flow and the verified Sandbox integration are described in README.md and SANDBOX_VERIFICATION.md. The CLI below still runs a local process with no payment.
 
-## Wejście
+## Input
 
-CSV UTF-8, opcjonalny BOM, do 256 KiB i 20 wierszy, z dokładnym nagłówkiem:
+UTF-8 CSV, optional BOM, up to 256 KiB and 20 rows, with this exact header:
 
 ```csv
 source_id,sku,name,price,currency,supplier_text
 ```
 
-Identyfikatory muszą być unikalne, wszystkie pola niepuste. `supplier_text` ma maksymalnie 2000 znaków; pozostałe pola do 160. Cena ma postać dziesiętną z kropką i maksymalnie dwiema cyframi po kropce. Nie używamy float, nie zmieniamy SKU i nie usuwamy zer początkowych. Jedna partia używa jednej jawnie wskazanej waluty produktu: PLN, EUR, USD lub GBP. Zapis ceny jest zachowany w eksporcie.
+Identifiers must be unique and every field must be non-empty. `supplier_text` is at most 2000 characters; other fields are at most 160. Price is a decimal with a dot and at most two digits after the dot. The parser does not use float, does not change SKU, and does not strip leading zeros. One batch uses one explicitly selected product currency: PLN, EUR, USD, or GBP. The price text is preserved in the export.
 
-Wiersze o błędnej cenie, walucie, duplikatach lub treści zaczynającej się jak formuła arkusza są wyłączane przed demonstracyjną wyceną. Nie dopisujemy apostrofów do SKU. Plik o złej strukturze lub przekroczonych limitach jest odrzucany w całości. Użytkownik nie zatwierdza zakupów w tym prototypie; wycena stanowi wyłącznie część raportu lokalnego.
+Rows with a bad price, currency, duplicate, or text that starts like a spreadsheet formula are excluded before the demonstration quote. The pipeline does not prefix SKUs with apostrophes. A file with the wrong structure or over the limits is rejected entirely. This prototype does not ask the user to approve a purchase; the quote is only part of the local report.
 
-## Ekstrakcja
+## Extraction
 
-Nazwa, SKU, cena i waluta pozostają danymi źródłowymi. Model otrzymuje wyłącznie `source_id`, `supplier_text`, opis kontraktu i ewentualne błędy poprzedniej próby. Schemat odpowiedzi zabrania pól ceny, zwrotu, SKU i dodatkowych instrukcji.
+Name, SKU, price, and currency stay source data. The model receives only `source_id`, `supplier_text`, the contract description, and any errors from the previous attempt. The response schema forbids price, refund, SKU, and extra instruction fields.
 
-Wydobywamy dwa wymagane atrybuty:
+Two attributes are required:
 
-- kolor: blue, red, green, white, black, beige, grey;
-- materiał: cotton, linen, polyester, wool.
+- color: blue, red, green, white, black, beige, grey;
+- material: cotton, linen, polyester, wool.
 
-Obsługiwane polskie i angielskie aliasy oraz reguły pól są jawne w `backend/app/catalog/core.py`. Nie wykonujemy swobodnej klasyfikacji kolorów ani domyślnego sprowadzania mieszanek do jednego materiału.
+Supported Polish and English aliases and field rules are explicit in `backend/app/catalog/core.py`. The pipeline does not freely classify colors and does not collapse blends to one material by default.
 
-Każda wartość modelu zawiera `value`, dosłowny `term` i dosłowny `quote`. Walidator wymaga, aby term odpowiadał wartości ze słownika i występował we właściwym fragmencie źródła. Jawne pola produktu, takie jak `Kolor:` i `Product material:`, mają pierwszeństwo przed wzmianką o etykiecie/opakowaniu. Sprzeczne pola, nieobsługiwane wartości, rozpoznana negacja i brak atrybutu blokują odbiór. Rozpoznawanie kontekstu i negacji jest ograniczone; poprawność walidatora nie jest gwarancją prawdy źródła.
+Each model value contains `value`, a literal `term`, and a literal `quote`. The validator requires the term to match the vocabulary and to occur in the correct source span. Explicit product fields, such as `Kolor:` and `Product material:`, take precedence over a label or packaging mention. Conflicting fields, unsupported values, a recognized negation, and a missing attribute block acceptance. Context and negation detection are limited. A passing validator is not proof of the physical product.
 
-Jedna pierwsza próba i najwyżej jedna poprawka. Po poprawce wynik jest `accepted` albo `undelivered`, z kodami przyczyn. Błąd dostawcy modelu jest błędem wykonania, nie oceną jakości. Identyfikatory odpowiedzi modelu muszą odpowiadać dokładnie przesłanej partii.
+There is one first attempt and at most one repair. After the repair the result is `accepted` or `undelivered`, with reason codes. A model-provider error is an execution failure, not a quality score. Model response identifiers must match the submitted batch exactly.
 
-## Eksport i rozliczenie demonstracyjne
+## Export and demonstration settlement
 
-`products.csv` zawiera wyłącznie odebrane pozycje, jako szkice Shopify według sprawdzonych nagłówków. Opis źródłowy jest kodowany jako tekst HTML, aby nie wykonywać osadzonych znaczników. Raport zachowuje źródło, wycenę, błędy, próby, dowody, hash danych i hash eksportu. Hash nie jest podpisem ani dowodem autentyczności informacji.
+`products.csv` contains only accepted items, as Shopify drafts using the checked headers. Source description is encoded as HTML text so embedded markup is not executed. The report keeps the source, quote, errors, attempts, evidence, a data hash, and an export hash. A hash is not a signature and not proof that the information is authentic.
 
-Cena próbna to 100 centów USD za wiersz dopuszczony przed przetwarzaniem. Kwota kwalifikująca się do zwrotu to 100 centów razy liczba niedostarczonych pozycji; pełne niedostarczenie odpowiada 100% wyceny. Każdy raport ma `simulation=true` i `payment_executed=false`. Żaden proces tego prototypu nie wywołuje PayPal.
+The trial price is 100 US cents per row allowed before processing. The refund-eligible amount is 100 cents times the number of undelivered items. Complete non-delivery is 100% of the quote. Every report from this prototype has `simulation=true` and `payment_executed=false`. No process in this prototype calls PayPal.
 
-Prototyp zapisuje wynik na koniec lokalnego uruchomienia. Trwałe zamówienia, wznowienie po restarcie, wersjonowane migracje, budżet zadania i operacje finansowe należą do T2 i dalszych etapów. Nie deklarujemy, że są już zaimplementowane w nowej ścieżce.
+The prototype writes the result at the end of a local run. Durable orders, restart recovery, versioned migrations, a job budget, and financial operations belong to T2 and later stages. This note does not claim they were already implemented on the new path when the prototype contract was written.
 
-## Uruchomienie
+## Run
 
-Z katalogu `backend/`, po instalacji dotychczasowych zależności:
+From `backend/`, after installing the existing dependencies:
 
 ```bash
 python -m app.catalog.cli ../examples/catalog/supplier_messy.csv \
   --provider rules --currency PLN --output ../evaluation/catalog/manual-rules
 
 python -m app.catalog.cli ../examples/catalog/supplier_messy.csv \
+  --provider mock --currency PLN --output ../evaluation/catalog/manual-mock
+
+python -m app.catalog.cli ../examples/catalog/supplier_messy.csv \
   --provider azure --currency PLN --env-file .env \
   --output ../evaluation/catalog/manual-azure
 ```
 
-Wymagane są istniejące `AZURE_OPENAI_ENDPOINT`, `AZURE_OPENAI_API_KEY`, `AZURE_OPENAI_DEPLOYMENT` w lokalnym `.env` lub środowisku. Wykorzystujemy pierwszeństwo zmiennych środowiska nad `.env`; inny klucz w środowisku trzeba usunąć albo poprawić przed uruchomieniem. Sekrety nie trafiają do repo ani plików wynikowych.
+`mock` is a labeled local fixture. It uses the same evidence rules as `rules` and does not call Azure OpenAI. Azure requires `AZURE_OPENAI_ENDPOINT`, `AZURE_OPENAI_API_KEY`, and `AZURE_OPENAI_DEPLOYMENT` in the local `.env` or the environment. Environment variables override `.env`. A different key already present in the environment must be removed or corrected before a run. Secrets do not go into the repository or result files.
 
-Porównanie na danych próbnych:
+Comparison on the sample data:
 
 ```bash
 python tools/benchmark_catalog.py --provider rules --split all \
@@ -64,4 +67,4 @@ python tools/benchmark_catalog.py --provider azure --split holdout \
 python -m pytest -q
 ```
 
-Wywołania Azure naliczają zużycie modelu. Nie wymagają danych PayPal ani zmiany `PAYMENT_MODE`. Parser regułowy jest rzeczywistą implementacją deterministyczną; nie jest fixture udającą model. Oczekiwane etykiety zbioru próbnego są używane tylko do pomiaru, nigdy jako odpowiedzi ekstraktora.
+Azure calls meter model usage. They do not need PayPal data or a change to `PAYMENT_MODE`. The rules parser is a real deterministic implementation. It is not a fixture pretending to be a model. Expected labels for the sample set are used only for measurement, never as extractor answers.

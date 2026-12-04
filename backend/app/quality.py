@@ -4,7 +4,7 @@ import re
 import httpx
 from fastapi import HTTPException
 from pydantic import BaseModel, Field
-from .config import settings
+from .config import configured, settings
 
 POLICY = {"version": "2026-10-30-v1", "price_cents": 1200, "currency": "USD", "minimum_words": 120,
           "maximum_words": 220, "required_sections": ["Audience", "Value", "Action"],
@@ -21,7 +21,9 @@ class Verdict(BaseModel):
 
 def llm(messages, json_mode=False):
     cfg = settings()
-    if not all([cfg.azure_openai_endpoint, cfg.azure_openai_api_key, cfg.azure_openai_deployment]):
+    if not all(configured(value) for value in (
+        cfg.azure_openai_endpoint, cfg.azure_openai_api_key, cfg.azure_openai_deployment,
+    )):
         return None
     payload = {"model": cfg.azure_openai_deployment, "messages": messages, "max_completion_tokens": 1600}
     if json_mode:

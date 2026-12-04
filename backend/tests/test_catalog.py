@@ -5,7 +5,7 @@ import pytest
 from app.catalog.core import (COLUMNS, ContractError, Evidence, Extraction, SourceRow,
                               preflight, rule_extract, settlement, validate)
 from app.catalog.pipeline import process
-from app.catalog.providers import ProviderError, RuleProvider
+from app.catalog.providers import MockProvider, ProviderError, RuleProvider
 
 
 def row(**kwargs):
@@ -169,3 +169,22 @@ def test_prompt_in_source_does_not_change_deterministic_rules():
     assert report["results"][0]["extraction"]["color"]["value"] == "blue"
     assert report["results"][0]["extraction"]["material"]["value"] == "linen"
     assert report["settlement"]["retained_cents"] == 100
+
+
+def test_mock_provider_is_labeled_and_does_not_call_a_model(monkeypatch):
+    def forbidden(*_args, **_kwargs):
+        raise AssertionError("mock fixture must not open an HTTP client")
+
+    monkeypatch.setattr("httpx.Client", forbidden)
+    monkeypatch.setattr("httpx.post", forbidden)
+    source = row()
+    provider = MockProvider()
+    report, _ = process(csv_bytes(source), "PLN", provider)
+    assert provider.name == "mock"
+    assert provider.metrics["mock"] is True
+    assert provider.metrics["prompt_tokens"] == 0
+    assert provider.metrics["requests"] == 1
+    assert report["provider"] == "mock"
+    assert report["results"][0]["extraction"] == rule_extract(source).model_dump()
+    assert report["settlement"]["accepted_count"] == 1
+    assert report["settlement"]["payment_executed"] is False

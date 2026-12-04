@@ -98,7 +98,7 @@ In sandbox mode, deliberate poor-delivery injection is disabled. Refunds require
 
 ### Deployed backend — 2 November 2026
 
-- App: `api-servicepromise-mr-2026`, in resource group `rg-servicepromise-ai-hackathon`.
+- App: `api-servicepromise-mr-2026`, in resource group `<resource-group>`.
 - API health: https://api-servicepromise-mr-2026.azurewebsites.net/api/health
 - Interactive API documentation: https://api-servicepromise-mr-2026.azurewebsites.net/docs
 - The compiled UI is also served at https://api-servicepromise-mr-2026.azurewebsites.net/.
@@ -116,8 +116,8 @@ Provisioned foundation:
 
 | Item | Value |
 | --- | --- |
-| Subscription | Visual Studio Enterprise (`44cdb4a7-f92a-4cd5-b07c-ade8c398b3f0`) |
-| Resource group | `rg-servicepromise-ai-hackathon` |
+| Subscription | `<subscription-id>` |
+| Resource group | `<resource-group>` |
 | Static Web App | `swa-servicepromise-ai` |
 | Region / plan | West Europe / Free |
 
