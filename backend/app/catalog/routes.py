@@ -15,7 +15,7 @@ jobs = Jobs(engine)
 class Input(BaseModel):
     csv: str = Field(min_length=1, max_length=262144)
     currency: str = Field(pattern='^(PLN|USD|EUR|GBP)$')
-    provider: str = Field(default='rules', pattern='^(rules|azure)$')
+    provider: str = Field(default='rules', pattern='^(rules|azure|mock)$')
     payment_mode: str = Field(default='demo', pattern='^(demo|sandbox)$')
 
 

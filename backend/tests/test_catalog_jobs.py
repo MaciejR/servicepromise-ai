@@ -184,3 +184,31 @@ def test_real_model_jobs_require_operator_at_creation(store, monkeypatch):
         assert result.status_code == 201
         assert result.json()['snapshot']['provider'] == 'azure'
         assert result.json()['status'] == 'quoted'
+
+
+def test_mock_fixture_runs_without_credentials_or_azure(store, monkeypatch):
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+    from app.catalog import jobs as jobs_module
+    from app.catalog import routes
+    monkeypatch.setattr(routes, 'jobs', store)
+    def refuse_azure(*_args, **_kwargs):
+        raise AssertionError('Azure must not be constructed for the mock fixture')
+    monkeypatch.setattr(jobs_module.AzureProvider, '__init__', refuse_azure)
+    app = FastAPI()
+    app.include_router(routes.router)
+    client = TestClient(app)
+    body = {'csv': CSV.decode(), 'currency': 'PLN', 'provider': 'mock'}
+    created = client.post('/api/catalog/jobs', json=body)
+    assert created.status_code == 201
+    job = created.json()
+    assert job['snapshot']['provider'] == 'mock'
+    assert 'access_token' in job
+    store.checkout(job['id'], job['access_token'])
+    assert store.tick()
+    final = store.get(job['id'], job['access_token'])
+    assert final['status'] == 'completed'
+    assert final['snapshot']['provider'] == 'mock'
+    assert final['settlement']['accepted_count'] == 1
+    assert final['settlement']['payment_executed'] is False
+    assert final['results'][0]['extraction']['color']['value'] == 'blue'

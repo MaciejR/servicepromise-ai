@@ -1,4 +1,6 @@
-fastapi>=0.115,<1
+# 0.142+ passes positional arguments to OpenTelemetry get_logger, which
+# opentelemetry-api 1.46 rejects. Keep the last release before that break.
+fastapi>=0.115,<0.141
 uvicorn[standard]>=0.34,<1
 httpx>=0.28,<1
 sqlalchemy>=2.0,<3

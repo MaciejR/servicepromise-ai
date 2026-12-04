@@ -1,4 +1,8 @@
-"""Durable, single-instance SQLite catalogue jobs. Demo payments and rules only."""
+"""Durable, single-instance SQLite catalogue jobs.
+
+Demo payments, the rules baseline, and a labeled mock fixture need no Azure
+credentials. Azure extraction and PayPal Sandbox stay operator-gated.
+"""
 import hashlib
 import json
 import secrets
@@ -11,7 +15,7 @@ from contextlib import closing
 from uuid import uuid4
 from sqlalchemy import text
 from .core import ALIASES, VERSION, ASSESSED_VERSION, Extraction, SourceRow, assess_source, export_csv, preflight, settlement, validate
-from .providers import AzureProvider, ProviderError, RuleProvider
+from .providers import AzureProvider, MockProvider, ProviderError, RuleProvider
 
 
 class Jobs:
@@ -59,7 +63,7 @@ class Jobs:
     def create(self, data, currency, provider='rules', payment_mode='demo', *, source_assessment=False):
         if payment_mode not in {'demo','sandbox'}:
             raise ValueError('Only demo and Sandbox payments are supported')
-        if provider not in {'rules', 'azure'}:
+        if provider not in {'rules', 'azure', 'mock'}:
             raise ValueError('Unsupported extraction provider')
         quote = assess_source(data, currency) if source_assessment else preflight(data, currency)
         if not quote['rows']:
@@ -121,6 +125,8 @@ class Jobs:
                         def extract(self, rows, feedback=None):
                             raise ProviderError('Provider configuration unavailable')
                     provider = Unavailable()
+            elif snapshot['provider'] == 'mock':
+                provider = MockProvider()
             else:
                 provider = RuleProvider()
         outcomes = json.loads(job['results'])

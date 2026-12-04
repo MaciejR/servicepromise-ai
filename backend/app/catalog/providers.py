@@ -54,6 +54,30 @@ class RuleProvider:
         return {r.source_id: rule_extract(r) for r in rows}
 
 
+class MockProvider:
+    """Local fixture for demos without Azure credentials.
+
+    It applies the same deterministic evidence rules as ``RuleProvider`` and
+    never calls a network or a language model. Results must be labeled as a
+    mock fixture, not as Azure OpenAI output.
+    """
+
+    name = "mock"
+
+    def __init__(self):
+        self.metrics = {
+            "requests": 0,
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "latency_seconds": 0.0,
+            "mock": True,
+        }
+
+    def extract(self, rows: list[SourceRow], feedback: dict | None = None) -> dict[str, Extraction]:
+        self.metrics["requests"] += 1
+        return {r.source_id: rule_extract(r) for r in rows}
+
+
 class AzureProvider:
     name = "azure"
 

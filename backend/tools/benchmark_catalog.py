@@ -9,14 +9,14 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from app.catalog.core import COLUMNS
 from app.catalog.pipeline import process, save_results
-from app.catalog.providers import AzureProvider, RuleProvider
+from app.catalog.providers import AzureProvider, MockProvider, RuleProvider
 
 ROOT = Path(__file__).resolve().parents[2]
 
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--provider", choices=["rules", "azure"], required=True)
+    parser.add_argument("--provider", choices=["rules", "azure", "mock"], required=True)
     parser.add_argument("--split", choices=["development", "holdout", "all"], default="development")
     parser.add_argument("--env-file", default=".env")
     parser.add_argument("--output", type=Path, required=True)
@@ -34,7 +34,12 @@ def main():
         writer = csv.DictWriter(buffer, fieldnames=COLUMNS)
         writer.writeheader()
         writer.writerows(rows)
-        provider = AzureProvider(args.env_file) if args.provider == "azure" else RuleProvider()
+        if args.provider == "azure":
+            provider = AzureProvider(args.env_file)
+        elif args.provider == "mock":
+            provider = MockProvider()
+        else:
+            provider = RuleProvider()
         report, exported = process(buffer.getvalue().encode(), "PLN", provider)
         save_results(args.output / group, report, exported)
         by_id = {r["source_id"]: r for r in report["results"]}
