@@ -1,14 +1,14 @@
-# ServicePromise AI — pilot outreach shortlist
+# ServicePromise AI — pilot outreach notes
 
-Checked 4 November 2026. These are prospective reviewers. No partnership or customer relationship is implied. Public service descriptions show relevance, while willingness to participate remains untested.
+Checked 4 November 2026. These are example reviewer profiles, not named organisations. No partnership or customer relationship is implied. The categories show the kind of reviewer who might be relevant. Willingness to participate was not tested, and no messages were sent from this list.
 
-| Priority | Organisation | Why approach them | Verified public contact route |
+| Priority | Profile | Why this kind of reviewer | Contact |
 |---|---|---|---|
-| 1 | We Are Chain | Shopify migrations include full product catalogue transfer. A small supplier-data diagnostic could fit migration preparation. | hello@wearechain.co.uk — https://wearechain.co.uk/services/shopify-migration |
-| 2 | Smart Cookie Design | Shopify migration services and homeware/lifestyle work. | info@smartcookie-design.co.uk — https://www.smartcookie-design.co.uk/contact-us and https://www.smartcookie-design.co.uk/ |
-| 3 | Elms Agency | Dedicated Shopify services for homeware and interiors brands. | Website contact route — https://elmsagency.com/industries/homeware-brands |
-| 4 | Superco | Home and interiors projects, migrations and ERP integrations. Larger agency, so a narrow evaluation request may be harder to place. | Contact form — https://superco.io/pages/contact and sector evidence https://superco.io/pages/ecommerce-agency-home-interiors |
-| 5 | Atherstone Digital | Offers catalogue audits and remediation. A potential expert reviewer with an existing adjacent service. | Booking route — https://www.atherstonedigital.com/services/shopify-catalogue-health |
+| 1 | Business A (Shopify catalogue migration) | A migration practice that moves a full product catalogue. A small supplier-data diagnostic could fit preparation work. | Not published. |
+| 2 | Business B (Shopify migration, homeware) | Migration services with homeware or lifestyle catalogue work. | Not published. |
+| 3 | Business C (homeware Shopify agency) | Shopify services aimed at homeware and interiors brands. | Not published. |
+| 4 | Business D (home interiors, ERP) | Home and interiors projects that also cover migrations or ERP integrations. A larger practice may be harder to place a narrow evaluation with. | Not published. |
+| 5 | Business E (catalogue audit) | An existing catalogue audit or remediation service. A possible expert reviewer of an adjacent workflow. | Not published. |
 
 ## Proposed email
 
@@ -25,7 +25,7 @@ The prototype is limited to seven colours and four materials. I’m trying to es
 If useful, I can send the demo and sample format first. Any use of your name, data or feedback in public materials would require a separate agreement.
 
 Best,
-Maciej Rubczyński
+the project maintainer
 
 ## Pilot procedure
 
@@ -36,4 +36,4 @@ Maciej Rubczyński
 5. Compare preparation plus review time, incorrect acceptances, missing-field detection and usefulness of the delivered CSV.
 6. Treat a 30% time reduction at equal or better quality and interest in a repeat batch as a proposed continuation threshold, rather than an established result.
 
-The message and candidate routes above are prepared for review. No messages have been sent as part of this shortlist.
+The message and candidate profiles above are prepared for review. No messages have been sent as part of this shortlist. Do not add organisation names, inboxes or personal contact details to this file.
