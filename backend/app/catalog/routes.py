@@ -5,7 +5,7 @@ from pydantic import BaseModel, Field
 from ..db import engine
 from .core import ContractError, assess_source
 from .jobs import Jobs
-from ..config import settings
+from ..config import configured, settings
 from .payments import Payments
 
 router = APIRouter(prefix='/api/catalog/jobs', tags=['Catalogue demo'])
@@ -42,7 +42,9 @@ def create(body: Input, x_operator_token: str = Header(default='')):
             raise HTTPException(503,'Catalogue Sandbox payments are not configured')
     if body.provider == 'azure':
         cfg = settings()
-        if not all([cfg.azure_openai_endpoint, cfg.azure_openai_api_key, cfg.azure_openai_deployment]):
+        if not all(configured(value) for value in (
+            cfg.azure_openai_endpoint, cfg.azure_openai_api_key, cfg.azure_openai_deployment,
+        )):
             raise HTTPException(503, 'Azure extraction is not configured')
     try:
         return jobs.create(body.csv.encode(), body.currency, body.provider, body.payment_mode,

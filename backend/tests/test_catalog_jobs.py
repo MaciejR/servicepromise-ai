@@ -186,6 +186,41 @@ def test_real_model_jobs_require_operator_at_creation(store, monkeypatch):
         assert result.json()['status'] == 'quoted'
 
 
+def test_placeholder_credentials_do_not_enable_azure(store, monkeypatch):
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+    from app.catalog import routes
+    from app.config import Settings, configured, settings
+    assert configured("real-value")
+    assert not configured("<azure-openai-api-key>")
+    assert not configured("")
+    Settings(
+        _env_file=None,
+        azure_openai_endpoint="https://<your-resource>.openai.azure.com",
+        azure_openai_api_key="<azure-openai-api-key>",
+        azure_openai_deployment="<deployment-name>",
+    )
+    with pytest.raises(ValueError):
+        Settings(
+            _env_file=None, payment_mode="sandbox", paypal_client_id="<id>",
+            paypal_client_secret="<secret>", operator_token="x" * 40,
+            azure_openai_endpoint="https://<your-resource>.openai.azure.com",
+            azure_openai_api_key="<azure-openai-api-key>", azure_openai_deployment="<deployment-name>",
+        )
+    monkeypatch.setattr(routes, "jobs", store)
+    cfg = settings()
+    monkeypatch.setattr(cfg, "operator_token", "x" * 40)
+    monkeypatch.setattr(cfg, "azure_openai_endpoint", "https://<your-resource>.openai.azure.com")
+    monkeypatch.setattr(cfg, "azure_openai_api_key", "<azure-openai-api-key>")
+    monkeypatch.setattr(cfg, "azure_openai_deployment", "<deployment-name>")
+    app = FastAPI()
+    app.include_router(routes.router)
+    client = TestClient(app)
+    body = {"csv": CSV.decode(), "currency": "PLN", "provider": "azure"}
+    response = client.post("/api/catalog/jobs", json=body, headers={"X-Operator-Token": "x" * 40})
+    assert response.status_code == 503
+
+
 def test_mock_fixture_runs_without_credentials_or_azure(store, monkeypatch):
     from fastapi import FastAPI
     from fastapi.testclient import TestClient

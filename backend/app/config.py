@@ -4,6 +4,12 @@ from dotenv import dotenv_values
 from pydantic import BaseModel, ConfigDict, model_validator
 
 
+def configured(value: str) -> bool:
+    """True when a setting is a real value, not blank and not an example placeholder."""
+    text = (value or "").strip()
+    return bool(text) and "<" not in text
+
+
 class Settings(BaseModel):
     model_config = ConfigDict(extra="ignore")
     database_url: str = "sqlite:///./servicepromise.db"
@@ -30,8 +36,8 @@ class Settings(BaseModel):
         if self.payment_mode not in {"demo", "sandbox"}:
             raise ValueError("Only demo and PayPal sandbox are supported")
         if self.payment_mode == "sandbox" and not all([
-            self.paypal_client_id, self.paypal_client_secret, self.operator_token,
-            self.azure_openai_endpoint, self.azure_openai_api_key, self.azure_openai_deployment,
+            configured(self.paypal_client_id), configured(self.paypal_client_secret), configured(self.operator_token),
+            configured(self.azure_openai_endpoint), configured(self.azure_openai_api_key), configured(self.azure_openai_deployment),
         ]):
             raise ValueError("Sandbox requires PayPal credentials, Azure OpenAI and OPERATOR_TOKEN")
         if self.payment_mode == "sandbox" and len(self.operator_token) < 32:
